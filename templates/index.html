@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SONAR Rock vs Mine Classification</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-satellite-dish me-2"></i>
+                SONAR Classification System
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-gradient-primary text-white">
+                    <div class="card-body text-center">
+                        <h1 class="card-title">
+                            <i class="fas fa-rocket me-3"></i>
+                            SONAR Rock vs Mine Classification
+                        </h1>
+                        <p class="card-text">Advanced Machine Learning Web Interface</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Algorithm Selection -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-cogs me-2"></i>
+                            Select Algorithm
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <button class="btn btn-outline-primary w-100 algorithm-btn" data-algorithm="logistic_regression">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Logistic Regression
+                                </button>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <button class="btn btn-outline-primary w-100 algorithm-btn" data-algorithm="knn">
+                                    <i class="fas fa-search me-2"></i>
+                                    K-Nearest Neighbors
+                                </button>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <button class="btn btn-outline-primary w-100 algorithm-btn" data-algorithm="svm_linear">
+                                    <i class="fas fa-vector-square me-2"></i>
+                                    SVM (Linear)
+                                </button>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <button class="btn btn-outline-primary w-100 algorithm-btn" data-algorithm="svm_rbf">
+                                    <i class="fas fa-project-diagram me-2"></i>
+                                    SVM (RBF)
+                                </button>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <button class="btn btn-outline-primary w-100 algorithm-btn" data-algorithm="naive_bayes">
+                                    <i class="fas fa-brain me-2"></i>
+                                    Naive Bayes
+                                </button>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <button class="btn btn-outline-primary w-100 algorithm-btn" data-algorithm="decision_tree">
+                                    <i class="fas fa-sitemap me-2"></i>
+                                    Decision Tree
+                                </button>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <button class="btn btn-outline-primary w-100 algorithm-btn" data-algorithm="random_forest">
+                                    <i class="fas fa-tree me-2"></i>
+                                    Random Forest
+                                </button>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <button class="btn btn-success w-100" id="compareAllBtn">
+                                    <i class="fas fa-balance-scale me-2"></i>
+                                    Compare All Algorithms
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="row mb-4" id="resultsSection" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            Results
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="resultsContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-crystal-ball me-2"></i>
+                            Make Predictions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="nav nav-tabs" id="predictionTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="single-tab" data-bs-toggle="tab" data-bs-target="#single" type="button" role="tab">
+                                    <i class="fas fa-user me-2"></i>Single Prediction
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="batch-tab" data-bs-toggle="tab" data-bs-target="#batch" type="button" role="tab">
+                                    <i class="fas fa-upload me-2"></i>Batch Prediction
+                                </button>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="predictionTabContent">
+                            <!-- Single Prediction -->
+                            <div class="tab-pane fade show active" id="single" role="tabpanel">
+                                <div class="mt-3">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Enter 60 feature values (frequency bands 0-59) separated by commas.
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="featuresInput" class="form-label">Feature Values:</label>
+                                        <textarea class="form-control" id="featuresInput" rows="3" 
+                                                  placeholder="0.0200,0.0371,0.0428,0.0207,0.0954,0.0986,0.1539,0.1601,0.3109,0.2111,0.1609,0.1582,0.2238,0.0645,0.0660,0.2273,0.3100,0.2999,0.5078,0.4797,0.5783,0.5071,0.4328,0.5550,0.6711,0.6415,0.7104,0.8080,0.6791,0.3857,0.1307,0.2604,0.5121,0.7547,0.8537,0.8507,0.6692,0.6097,0.4943,0.2744,0.0510,0.2834,0.2825,0.4256,0.2641,0.1386,0.1051,0.1343,0.0383,0.0324,0.0232,0.0027,0.0065,0.0159,0.0072,0.0167,0.0180,0.0084,0.0090,0.0032"></textarea>
+                                    </div>
+                                    <button class="btn btn-primary" id="predictBtn">
+                                        <i class="fas fa-magic me-2"></i>
+                                        Predict
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Batch Prediction -->
+                            <div class="tab-pane fade" id="batch" role="tabpanel">
+                                <div class="mt-3">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Upload a CSV file with 60 feature columns (no header row).
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="fileInput" class="form-label">Upload CSV File:</label>
+                                        <input type="file" class="form-control" id="fileInput" accept=".csv">
+                                    </div>
+                                    <button class="btn btn-primary" id="predictBatchBtn">
+                                        <i class="fas fa-upload me-2"></i>
+                                        Predict Batch
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Prediction Results -->
+                        <div id="predictionResults" class="mt-3" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dataset Info -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-database me-2"></i>
+                            Dataset Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="datasetInfo">
+                            <div class="text-center">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5>Processing...</h5>
+                    <p class="text-muted">Please wait while we train the model and generate results.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
