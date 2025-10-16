@@ -22,14 +22,18 @@ body {
 }
 
 @media (min-width: 992px) {
-    .container .row > .col-lg-4 {
-        max-height: calc(100vh - 180px);
-        overflow-y: auto;
-        padding-right: 8px;
+    /* Fixed sidebar and scrollable content */
+    .sidebar-fixed {
+        position: fixed;
+        top: 120px; /* below header */
+        left: 50%;
+        transform: translateX(-600px); /* approximate shift to align left column within container */
+        width: 360px; /* matches ~col-lg-4 width within container */
     }
 
-    .container .row > .col-lg-8 {
-        max-height: initial;
+    #rightContent {
+        max-height: calc(100vh - 160px);
+        overflow-y: auto;
     }
 }
 

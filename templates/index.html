@@ -38,6 +38,7 @@
         <div class="row">
             <!-- Sidebar -->
             <div class="col-12 col-lg-4 mb-4">
+                <div id="leftSidebar" class="sidebar-fixed">
                 <!-- Algorithm Selection -->
                 <div class="card mb-4 sidebar-card">
                     <div class="card-header bg-info text-white">
@@ -163,10 +164,11 @@
 
                 <!-- Prediction Results (for single/batch) -->
                 <div id="predictionResults" class="mt-3" style="display: none;"></div>
+                </div>
             </div>
 
             <!-- Main content -->
-            <div class="col-12 col-lg-8">
+            <div class="col-12 col-lg-8" id="rightContent">
                 <!-- Results Section -->
                 <div class="card mb-4" id="resultsSection" style="display: none;">
                     <div class="card-header bg-success text-white">
