@@ -96,6 +96,7 @@ async function trainAlgorithm(algorithm) {
         
         if (data.success) {
             currentModel = data.result.model_name;
+            updateCurrentModelInfo(data.result);
             displayResults(data.result);
         } else {
             showError('Error training model: ' + data.error);
@@ -106,6 +107,38 @@ async function trainAlgorithm(algorithm) {
     } finally {
         hideLoadingModal();
     }
+}
+
+// Update current model info in sidebar
+function updateCurrentModelInfo(result) {
+    const currentModelSection = document.getElementById('currentModelSection');
+    const currentModelInfo = document.getElementById('currentModelInfo');
+    
+    currentModelInfo.innerHTML = `
+        <div class="model-info">
+            <h6 class="text-primary mb-2">${result.model_name}</h6>
+            <div class="model-metrics">
+                <div class="metric-item">
+                    <small class="text-muted">Accuracy:</small>
+                    <strong class="text-success">${(result.accuracy * 100).toFixed(2)}%</strong>
+                </div>
+                <div class="metric-item">
+                    <small class="text-muted">Precision:</small>
+                    <strong>${result.precision.toFixed(3)}</strong>
+                </div>
+                <div class="metric-item">
+                    <small class="text-muted">Recall:</small>
+                    <strong>${result.recall.toFixed(3)}</strong>
+                </div>
+                <div class="metric-item">
+                    <small class="text-muted">F1-Score:</small>
+                    <strong>${result.f1.toFixed(3)}</strong>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    currentModelSection.style.display = 'block';
 }
 
 // Compare all algorithms
@@ -175,64 +208,89 @@ function displayResults(result) {
                 </div>
             </div>
             
-            <!-- Confusion Matrix -->
+            <!-- Confusion Matrix and Confidence Distribution -->
             <div class="row mb-4">
                 <div class="col-md-6">
-                    <h5>Confusion Matrix</h5>
-                    <div class="confusion-matrix">
-                        <img src="data:image/png;base64,${result.confusion_matrix_plot}" 
-                             class="img-fluid" alt="Confusion Matrix">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-th me-2"></i>
+                                Confusion Matrix
+                            </h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <img src="data:image/png;base64,${result.confusion_matrix_plot}" 
+                                 class="img-fluid" alt="Confusion Matrix">
+                        </div>
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <h5>Confidence Distribution</h5>
-                    ${result.confidence_plot ? 
-                        `<img src="data:image/png;base64,${result.confidence_plot}" 
-                              class="img-fluid" alt="Confidence Distribution">` :
-                        '<p class="text-muted">Confidence plot not available for this model</p>'
-                    }
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Confidence Distribution
+                            </h5>
+                        </div>
+                        <div class="card-body text-center">
+                            ${result.confidence_plot ? 
+                                `<img src="data:image/png;base64,${result.confidence_plot}" 
+                                      class="img-fluid" alt="Confidence Distribution">` :
+                                '<p class="text-muted">Confidence plot not available for this model</p>'
+                            }
+                        </div>
+                    </div>
                 </div>
             </div>
             
             <!-- Classification Report -->
             <div class="row">
                 <div class="col-12">
-                    <h5>Detailed Classification Report</h5>
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Class</th>
-                                    <th>Precision</th>
-                                    <th>Recall</th>
-                                    <th>F1-Score</th>
-                                    <th>Support</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Rock</td>
-                                    <td>${result.classification_report.Rock.precision.toFixed(4)}</td>
-                                    <td>${result.classification_report.Rock.recall.toFixed(4)}</td>
-                                    <td>${result.classification_report.Rock['f1-score'].toFixed(4)}</td>
-                                    <td>${result.classification_report.Rock.support}</td>
-                                </tr>
-                                <tr>
-                                    <td>Mine</td>
-                                    <td>${result.classification_report.Mine.precision.toFixed(4)}</td>
-                                    <td>${result.classification_report.Mine.recall.toFixed(4)}</td>
-                                    <td>${result.classification_report.Mine['f1-score'].toFixed(4)}</td>
-                                    <td>${result.classification_report.Mine.support}</td>
-                                </tr>
-                                <tr class="table-info">
-                                    <td><strong>Weighted Avg</strong></td>
-                                    <td><strong>${result.classification_report['weighted avg'].precision.toFixed(4)}</strong></td>
-                                    <td><strong>${result.classification_report['weighted avg'].recall.toFixed(4)}</strong></td>
-                                    <td><strong>${result.classification_report['weighted avg']['f1-score'].toFixed(4)}</strong></td>
-                                    <td><strong>${result.classification_report['weighted avg'].support}</strong></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="card">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-table me-2"></i>
+                                Detailed Classification Report
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Class</th>
+                                            <th>Precision</th>
+                                            <th>Recall</th>
+                                            <th>F1-Score</th>
+                                            <th>Support</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Rock</td>
+                                            <td>${result.classification_report.Rock.precision.toFixed(4)}</td>
+                                            <td>${result.classification_report.Rock.recall.toFixed(4)}</td>
+                                            <td>${result.classification_report.Rock['f1-score'].toFixed(4)}</td>
+                                            <td>${result.classification_report.Rock.support}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Mine</td>
+                                            <td>${result.classification_report.Mine.precision.toFixed(4)}</td>
+                                            <td>${result.classification_report.Mine.recall.toFixed(4)}</td>
+                                            <td>${result.classification_report.Mine['f1-score'].toFixed(4)}</td>
+                                            <td>${result.classification_report.Mine.support}</td>
+                                        </tr>
+                                        <tr class="table-info">
+                                            <td><strong>Weighted Avg</strong></td>
+                                            <td><strong>${result.classification_report['weighted avg'].precision.toFixed(4)}</strong></td>
+                                            <td><strong>${result.classification_report['weighted avg'].recall.toFixed(4)}</strong></td>
+                                            <td><strong>${result.classification_report['weighted avg']['f1-score'].toFixed(4)}</strong></td>
+                                            <td><strong>${result.classification_report['weighted avg'].support}</strong></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -265,32 +323,42 @@ function displayComparisonResults(results) {
                 <strong>Best Algorithm:</strong> ${bestAlgorithm.name} with ${(bestAlgorithm.accuracy * 100).toFixed(2)}% accuracy
             </div>
             
-            <div class="comparison-table">
-                <table class="table table-hover mb-0">
-                    <thead>
-                        <tr>
-                            <th>Algorithm</th>
-                            <th>Accuracy</th>
-                            <th>Precision</th>
-                            <th>Recall</th>
-                            <th>F1-Score</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${results.map(result => `
-                            <tr ${result.name === bestAlgorithm.name ? 'class="table-success"' : ''}>
-                                <td>
-                                    <strong>${result.name}</strong>
-                                    ${result.name === bestAlgorithm.name ? '<i class="fas fa-crown ms-2 text-warning"></i>' : ''}
-                                </td>
-                                <td>${(result.accuracy * 100).toFixed(2)}%</td>
-                                <td>${result.precision.toFixed(4)}</td>
-                                <td>${result.recall.toFixed(4)}</td>
-                                <td>${result.f1.toFixed(4)}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table me-2"></i>
+                        Performance Comparison
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="comparison-table">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Algorithm</th>
+                                    <th>Accuracy</th>
+                                    <th>Precision</th>
+                                    <th>Recall</th>
+                                    <th>F1-Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${results.map(result => `
+                                    <tr ${result.name === bestAlgorithm.name ? 'class="table-success"' : ''}>
+                                        <td>
+                                            <strong>${result.name}</strong>
+                                            ${result.name === bestAlgorithm.name ? '<i class="fas fa-crown ms-2 text-warning"></i>' : ''}
+                                        </td>
+                                        <td>${(result.accuracy * 100).toFixed(2)}%</td>
+                                        <td>${result.precision.toFixed(4)}</td>
+                                        <td>${result.recall.toFixed(4)}</td>
+                                        <td>${result.f1.toFixed(4)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     `;

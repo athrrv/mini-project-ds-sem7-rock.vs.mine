@@ -13,27 +13,143 @@
 body {
     background-color: #f5f5f5;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
 }
 
-/* Layout: fixed-like sidebar behavior on large screens */
-.sidebar-card {
-    position: sticky;
-    top: 20px;
+/* Main Layout */
+.main-layout {
+    display: flex;
+    min-height: 100vh;
+    padding-top: 56px; /* Account for navbar height */
 }
 
-@media (min-width: 992px) {
-    /* Fixed sidebar and scrollable content */
-    .sidebar-fixed {
-        position: fixed;
-        top: 120px; /* below header */
-        left: 50%;
-        transform: translateX(-600px); /* approximate shift to align left column within container */
-        width: 360px; /* matches ~col-lg-4 width within container */
+.main-content {
+    flex: 1;
+    margin-left: 350px; /* Space for fixed sidebar */
+    padding: 20px;
+    overflow-y: auto;
+    max-height: calc(100vh - 56px);
+}
+
+.left-sidebar {
+    position: fixed;
+    top: 56px; /* Below navbar */
+    left: 0;
+    width: 350px;
+    height: calc(100vh - 56px);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+.sidebar-content {
+    padding: 20px;
+    height: 100%;
+}
+
+.sidebar-section {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.sidebar-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    font-weight: 600;
+}
+
+.sidebar-body {
+    padding: 20px;
+}
+
+.algorithm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.algorithm-list .btn {
+    text-align: left;
+    padding: 12px 15px;
+    font-size: 14px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+}
+
+.algorithm-list .btn:hover {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    transform: translateX(5px);
+}
+
+.algorithm-list .btn.active {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+}
+
+/* Model info styling */
+.model-info {
+    text-align: center;
+}
+
+.model-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.metric-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.metric-item:last-child {
+    border-bottom: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+    .main-content {
+        margin-left: 300px;
     }
+    
+    .left-sidebar {
+        width: 300px;
+    }
+}
 
-    #rightContent {
-        max-height: calc(100vh - 160px);
-        overflow-y: auto;
+@media (max-width: 992px) {
+    .main-layout {
+        flex-direction: column;
+    }
+    
+    .main-content {
+        margin-left: 0;
+        margin-bottom: 0;
+    }
+    
+    .left-sidebar {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 100%;
+        height: auto;
+        max-height: 400px;
     }
 }
 
@@ -82,6 +198,7 @@ body {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
+/* Algorithm button styles for main content (if any remain) */
 .algorithm-btn {
     height: 60px;
     display: flex;
